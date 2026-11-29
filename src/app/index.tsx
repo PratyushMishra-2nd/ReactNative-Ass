@@ -1,7 +1,18 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  const handleCategoryPress = (category: Category) => {
+    Alert.alert(category.name, `You picked ${category.name}. Category pages are coming soon!`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       {/* Header: app identity + campus location row */}
@@ -17,11 +28,29 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search notebooks, snacks, bottles..."
-          placeholderTextColor="#7A8699"
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, bottles..."
+            placeholderTextColor="#7A8699"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            returnKeyType="search"
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+
+        {trimmedQuery.length > 0 && (
+          <Text style={styles.searchPreview}>Searching for: {trimmedQuery}</Text>
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -30,6 +59,12 @@ export default function HomeScreen() {
           Everything a student needs between lectures, labs and late-night study sessions —
           stationery, snacks, study gear, bottles and room essentials, all from the campus store.
         </Text>
+
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <CategoryCard key={category.id} category={category} onPress={handleCategoryPress} />
+          ))}
+        </View>
 
         <View style={styles.noticeBox}>
           <Text style={styles.noticeTitle}>Open today: 8 AM – 10 PM</Text>
@@ -83,14 +118,42 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     textAlign: 'right',
   },
-  searchInput: {
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+  },
+  searchInput: {
+    flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
     color: '#1B2430',
+  },
+  clearButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  clearText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1F3A5F',
+  },
+  searchPreview: {
+    marginTop: 10,
+    fontSize: 14,
+    color: '#F2C14E',
+    fontWeight: '600',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 16,
   },
   content: {
     padding: 20,
@@ -108,7 +171,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   noticeBox: {
-    marginTop: 20,
+    marginTop: 6,
     backgroundColor: '#FFF6DD',
     borderLeftWidth: 4,
     borderLeftColor: '#F2C14E',
