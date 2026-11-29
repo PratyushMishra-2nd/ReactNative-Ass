@@ -45,3 +45,13 @@ npx expo lint
   `categories.find(item => item.id === id)`; header title is `category?.name ?? 'Category'`.
 - An unknown ID such as `/category/999` shows "Category not found" (no crash). Explore has a button that opens it for testing.
 - Back returns to Home; tabs stay on tab screens, category detail opens on top in the Stack.
+
+### Assignment 4 — Typed products + filtering + reusable ProductCard (`assignment-4`)
+- `src/data/products.ts` exports the `Product` type and 14 campus products (2–3 in each of the 5 categories).
+  Each `categoryId` matches a real `Category.id`; `price` is a number and the `₹` is added only in the UI.
+- `src/components/ProductCard.tsx` takes `product: Product` and `onAdd: (product: Product) => void`;
+  shows image (with a fallback box), name (max 2 lines), pack size, `₹` price and an **ADD** button.
+- The category screen uses `products.filter(product => product.categoryId === id)` and renders the result with
+  `ScrollView` + `map` using `key={product.id}`.
+- **ADD** shows a product-specific "Cart coming soon" alert. There is no cart state on purpose.
+- Unknown category IDs still show "Category not found".

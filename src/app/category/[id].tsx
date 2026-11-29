@@ -1,26 +1,38 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { Product, products } from '@/data/products';
 
 export default function CategoryScreen() {
   // Read the [id] part of the URL, e.g. /category/snacks -> id = "snacks"
   const { id } = useLocalSearchParams<{ id: string }>();
   const category = categories.find((item) => item.id === id);
 
+  // Only the products linked to this category through categoryId.
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  const handleAdd = (product: Product) => {
+    Alert.alert('Cart coming soon', `${product.name} (₹${product.price}) will be addable once the cart is ready.`);
+  };
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>{category.name}</Text>
-          <Text style={styles.idText}>Category ID: {category.id}</Text>
-          <View style={styles.placeholderBox}>
-            <Text style={styles.placeholderText}>Products coming next — stay tuned!</Text>
+          <Text style={styles.idText}>{categoryProducts.length} items available</Text>
+
+          <View style={styles.list}>
+            {categoryProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+            ))}
           </View>
-        </View>
+        </ScrollView>
       ) : (
         <View style={styles.centered}>
           <Text style={styles.notFoundTitle}>Category not found</Text>
@@ -51,17 +63,8 @@ const styles = StyleSheet.create({
     color: '#7A8699',
     marginTop: 4,
   },
-  placeholderBox: {
-    marginTop: 20,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E6DFCF',
-  },
-  placeholderText: {
-    fontSize: 15,
-    color: '#4A5568',
+  list: {
+    marginTop: 16,
   },
   centered: {
     flex: 1,
