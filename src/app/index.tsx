@@ -1,98 +1,128 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
 
 export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      {/* Header: app identity + campus location row */}
+      <View style={styles.header}>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.appName}>CampusStore</Text>
+            <Text style={styles.tagline}>Ready for your next class</Text>
+          </View>
+          <View style={styles.locationPill}>
+            <Text style={styles.locationLabel}>Delivering to</Text>
+            <Text style={styles.locationText}>Hostel C · North Campus</Text>
+          </View>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search notebooks, snacks, bottles..."
+          placeholderTextColor="#7A8699"
+        />
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.sectionTitle}>Shop by Category</Text>
+        <Text style={styles.sectionText}>
+          Everything a student needs between lectures, labs and late-night study sessions —
+          stationery, snacks, study gear, bottles and room essentials, all from the campus store.
+        </Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <View style={styles.noticeBox}>
+          <Text style={styles.noticeTitle}>Open today: 8 AM – 10 PM</Text>
+          <Text style={styles.noticeText}>Pick up at the Student Centre counter, ground floor.</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
+    backgroundColor: '#F5F1E8',
+  },
+  header: {
+    backgroundColor: '#1F3A5F',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 20,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    gap: 12,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  appName: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
-  title: {
-    textAlign: 'center',
+  tagline: {
+    fontSize: 14,
+    color: '#F2C14E',
+    marginTop: 2,
   },
-  code: {
-    textTransform: 'uppercase',
+  locationPill: {
+    flexShrink: 1,
+    alignItems: 'flex-end',
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  locationLabel: {
+    fontSize: 11,
+    color: '#C9D3E0',
+  },
+  locationText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    textAlign: 'right',
+  },
+  searchInput: {
+    marginTop: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: '#1B2430',
+  },
+  content: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1B2430',
+  },
+  sectionText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#4A5568',
+    marginTop: 8,
+  },
+  noticeBox: {
+    marginTop: 20,
+    backgroundColor: '#FFF6DD',
+    borderLeftWidth: 4,
+    borderLeftColor: '#F2C14E',
+    borderRadius: 8,
+    padding: 14,
+  },
+  noticeTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1B2430',
+  },
+  noticeText: {
+    fontSize: 14,
+    color: '#4A5568',
+    marginTop: 4,
   },
 });
