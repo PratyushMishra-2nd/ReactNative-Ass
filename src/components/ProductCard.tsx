@@ -50,6 +50,7 @@ export default function ProductCard({ product, onAdd }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   card: {
+    width: '48%', // two cards per row in the FlatList grid
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     overflow: 'hidden',
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 130,
+    height: 120,
   },
   fallback: {
     backgroundColor: '#DCE6F2',

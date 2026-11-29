@@ -30,4 +30,10 @@ export const categories: Category[] = [
     name: 'Hostel Room Essentials',
     image: 'https://images.unsplash.com/photo-1517705008128-361805f42e86?w=400&q=70',
   },
+  {
+    // Valid category with no products yet (tests the FlatList empty state).
+    id: 'campus-merch',
+    name: 'Campus Merch',
+    image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=400&q=70',
+  },
 ];

@@ -1,14 +1,14 @@
 # CampusStore 🎒
 
 A mobile campus-essentials browsing app built with **Expo + React Native + TypeScript + Expo Router**.
-Students can explore stationery, snacks, study gear, bottles and room essentials from the campus store.
-This is a browsing interface only — no checkout, cart, login or backend.
+Students can explore stationery, snacks, study gear, bottles, room essentials and campus merch from the campus store.
+This is a browsing interface only: no checkout, cart, login or backend. All data is local mock arrays.
 
 ## Run it
 
 ```bash
 npm install
-npx expo start      # scan the QR code with Expo Go, or press a / i for an emulator
+npx expo start      # scan the QR code with Expo Go, or press a for an Android emulator
 ```
 
 Checks:
@@ -17,6 +17,86 @@ Checks:
 npx tsc --noEmit
 npx expo lint
 ```
+
+## Screenshots
+
+| Home (search + categories) | Category (2-column FlatList) |
+| --- | --- |
+| ![Home](docs/home.png) | ![Category](docs/category.png) |
+
+_Screenshots live in `docs/` (`home.png`, `category.png`)._
+
+## Navigation flow
+
+```
+Root Stack (src/app/_layout.tsx)
+├── (tabs)  ── native bottom tabs, header hidden
+│   ├── Home     (index.tsx)    ── tap a CategoryCard ──► router.push('/category/[id]', { id })
+│   └── Explore  (explore.tsx)  ── "Open /category/999" ──► router.push('/category/[id]', { id: '999' })
+└── category/[id]  ── pushed on top of the tabs, Back returns to the tab you came from
+      ├── valid id with products  → header + 2-column product grid
+      ├── valid id, 0 products    → "Nothing on the shelf yet" (ListEmptyComponent)
+      └── unknown id              → "Category not found"
+```
+
+## Folder tree
+
+```
+src/
+  app/
+    _layout.tsx          # root Stack
+    (tabs)/
+      _layout.tsx        # native tabs: Home + Explore
+      index.tsx          # Home: header, controlled search, category grid
+      explore.tsx        # store tips + invalid-route test button
+    category/
+      [id].tsx           # one dynamic screen for every category
+  components/
+    CategoryCard.tsx     # reusable category tile (image + name, onPress)
+    ProductCard.tsx      # reusable product card (image, name, pack size, ₹ price, ADD)
+  data/
+    categories.ts        # Category type + 6 categories
+    products.ts          # Product type + 14 products
+```
+
+## TypeScript models
+
+```ts
+type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
+
+type Product = {
+  id: string;
+  categoryId: string; // links to Category.id
+  name: string;
+  price: number;      // number in data, "₹" added in the UI
+  quantity: string;   // pack size, e.g. "Pack of 12"
+  image: string;
+};
+
+// Typed callbacks used as component props
+onPress: (category: Category) => void; // CategoryCard
+onAdd: (product: Product) => void;     // ProductCard
+```
+
+## Test scenarios
+
+| # | Steps | Expected |
+| --- | --- | --- |
+| 1 | Open the app | Home shows header (name, tagline, location), search box, "Shop by Category" and 6 category cards |
+| 2 | Type `  pens ` in search | "Clear" appears; preview shows "Searching for: pens" (trimmed) |
+| 3 | Type only spaces | "Clear" appears, no preview |
+| 4 | Tap Clear | Input empties, Clear and preview disappear |
+| 5 | Tap each category card | Opens `/category/<id>`; header title = category name; only that category's products |
+| 6 | Look at product grid | 2 cards per row, name max 2 lines, pack size, `₹` price, ADD button |
+| 7 | Tap ADD on any product | Alert "Cart coming soon" naming that exact product and price |
+| 8 | Open **Campus Merch** | Valid category, 0 items: "Nothing on the shelf yet" message |
+| 9 | Explore → "Open /category/999" | "Category not found" screen, no crash |
+| 10 | Press Back from a category | Returns to the tab you came from; tabs still work |
+| 11 | Turn off network | Category tiles show a letter, products show "No image"; layout stays intact |
 
 ## Milestone log
 
@@ -55,3 +135,13 @@ npx expo lint
   `ScrollView` + `map` using `key={product.id}`.
 - **ADD** shows a product-specific "Cart coming soon" alert. There is no cart state on purpose.
 - Unknown category IDs still show "Category not found".
+
+### Assignment 5 — FlatList catalog + empty/invalid states + polish (`assignment-5`)
+- The category screen's `ScrollView` + `map` was replaced by a `FlatList` with `data={categoryProducts}`,
+  `renderItem={({ item }) => <ProductCard ... />}`, `keyExtractor={item => item.id}` and `numColumns={2}`.
+- `columnWrapperStyle` spaces the two cards in each row; `ListHeaderComponent` shows the category title and item count.
+- `ListEmptyComponent` explains that a valid category has no products. Added a real **Campus Merch** category
+  with zero products to test it.
+- An unknown ID returns a separate "Category not found" view before the list is rendered.
+- ADD still only shows the product-specific alert. Home search, categories, tabs and Back all still work.
+- README now documents the navigation flow, folder tree, models and test scenarios.

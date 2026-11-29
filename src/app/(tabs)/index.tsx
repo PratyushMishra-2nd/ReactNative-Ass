@@ -59,7 +59,7 @@ export default function HomeScreen() {
         <Text style={styles.sectionTitle}>Shop by Category</Text>
         <Text style={styles.sectionText}>
           Everything a student needs between lectures, labs and late-night study sessions —
-          stationery, snacks, study gear, bottles and room essentials, all from the campus store.
+          stationery, snacks, study gear, bottles, room essentials and campus merch.
         </Text>
 
         <View style={styles.grid}>
