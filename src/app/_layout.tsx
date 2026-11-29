@@ -1,24 +1,18 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Stack } from 'expo-router';
 
-// Bottom tabs for the two main screens: Home and Explore.
-export default function TabLayout() {
+// Root navigator: a Stack. The tab group sits at the bottom of the stack,
+// and detail screens (like a category) are pushed on top of it.
+export default function RootLayout() {
   return (
-    <NativeTabs backgroundColor="#FFFFFF" labelStyle={{ selected: { color: '#1F3A5F' } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: '#1F3A5F' },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '700' },
+        contentStyle: { backgroundColor: '#F5F1E8' },
+      }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="category/[id]" options={{ title: 'Category' }} />
+    </Stack>
   );
 }

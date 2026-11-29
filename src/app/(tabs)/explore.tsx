@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const tips = [
@@ -8,6 +9,8 @@ const tips = [
 ];
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -19,6 +22,15 @@ export default function ExploreScreen() {
             <Text style={styles.tipText}>{tip}</Text>
           </View>
         ))}
+
+        <Text style={styles.sectionTitle}>Test the category route</Text>
+        <Pressable
+          style={styles.testButton}
+          onPress={() => router.push({ pathname: '/category/[id]', params: { id: '999' } })}
+          accessibilityRole="button"
+          accessibilityLabel="Open an invalid category">
+          <Text style={styles.testButtonText}>Open /category/999 (invalid ID)</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -52,5 +64,24 @@ const styles = StyleSheet.create({
   tipText: {
     fontSize: 15,
     color: '#1B2430',
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1B2430',
+    marginTop: 16,
+    marginBottom: 10,
+  },
+  testButton: {
+    borderWidth: 1,
+    borderColor: '#1F3A5F',
+    borderRadius: 12,
+    padding: 14,
+    alignItems: 'center',
+  },
+  testButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1F3A5F',
   },
 });
